@@ -71,6 +71,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .lclose{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0 0 6px;font:700 16px Barlow,sans-serif;background:#f1f1f1;color:#222;border:1px solid #bbb;border-radius:8px}
 .leaflet-control-layers-expanded{padding:6px 10px 8px}
 .country .leaflet-overlay-pane,.country .leaflet-marker-pane,.country .leaflet-tooltip-pane{display:none}
+.icl{font:500 12px Barlow,sans-serif;border-radius:2px;padding:1px 4px;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.6);transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
+.icl.m{font-weight:800;background:#00626b;color:#fff;border-color:#fff}.icl.c{background:#c6ecf1;color:#033a45}.icl.i{font-style:italic;background:rgba(255,255,255,.9);color:#5b6b77;border:1.5px dashed #7d8f9b}
+.lgice.wrap{white-space:normal;flex-wrap:wrap;row-gap:2px}.lgice .icl{transform:none;cursor:default}
 .snl{font:700 12px Barlow,sans-serif;border-radius:9px;padding:1px 5px;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.6);transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
 .leaflet-image-layer{image-rendering:auto!important}
 #map{position:relative}.gpsbtn{width:44px;height:44px;min-height:44px;padding:0;border-radius:6px;background:#fff;color:#444;border:2px solid rgba(0,0,0,.25);background-clip:padding-box;display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer}.gpsbtn.on{color:#1a73e8}.gpsbtn.show{color:#5f6368}.medot{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.5)}
@@ -178,6 +181,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
     <p class="small"><b>Snow cover height.</b> Snow on the ground comes from the snow depth measured at FMI stations (nearest stations weighted by distance); ahead of now it follows the forecast snow depth, or forecast snowfall minus melt. The model starts each run with this snow on the ground, thinned on cleared streets and paths, and then adds snowfall, ploughing and melt. Snow on the pavement is the model's own snow store, shown in cm at about 0.7 mm of water per cm of snow.</p>
     <p class="small"><b>Second core model: SUEWS-style.</b> The Model switch replaces RoadSurf with a simplified version of the Surface Urban Energy and Water balance Scheme (SUEWS). A paved surface holds about 0.5 mm of water (SUEWS's default store), and anything above drains within minutes. Evaporation is driven by the wind and by the difference between the air's moisture and the vapour pressure at the pavement surface, in proportion to how wet the surface is. The surface temperature comes from the energy balance, so a pavement that cools to the dew point at night stops drying, and below it collects dew. (Standard SUEWS uses the air temperature here, which lets it keep drying all night; this version deliberately differs.) Heat stored in the pavement uses SUEWS's hysteresis method (OHM) instead of a layered road. It has no layered ground model, so ice is flagged only when the air and the estimated surface are at or below freezing. Both cores share all inputs, shading, wind and your reports. </p>
     <p class="small"><b>Third core model: METRo-style.</b> After Environment Canada's road-weather model METRo. Like RoadSurf it calculates heat flowing through the pavement layer by layer, but it handles the air–surface exchange differently: a standard bulk formula with a stability correction, which usually exchanges heat and moisture more slowly than RoadSurf in light wind. The surface holds at most 0.5 mm of liquid water and the rest runs off. Water evaporates whenever the surface is warmer than the dew point, and dew or frost forms when it is colder. It has no traffic spray. All cores share all inputs, shading, wind and your reports; spot cards show all three results and the report log records all three, so they can be compared.</p>
+    <p class="small"><b>Lake and sea ice thickness.</b> Zoomed out to Finland, the map also shows ice thickness in cm. <b>Bold labels on dark teal are measurements</b>: lake ice drilled by the Finnish Environment Institute's (Syke) observers, usually every ten days or so (shown for up to 25 days), and FMI's manual sea ice observations at the coast (up to 30 days). Light cyan labels are the daily FMI ice chart, which FMI's ice service draws from satellite radar images and ship, icebreaker and station reports, read from its 1 km grid. Grey italic labels with a dashed border are interpolated: on lakes with no ice measurement (lakes with a Syke water level gauge), the thickness is a distance-weighted average of the nearest measurements within 100 km, shown only when one lies within 25 km or two within 60 km. At sea, the chart is used instead; only if it can't be read is sea ice interpolated from the coastal observations. Lakes freeze at different rates with size, depth, snow and currents, so interpolated values are a rough guide and never safe-ice advice. Tap a label for the date, snow on the ice and the measurements used.</p>
     <p class="small"><b>Sea air.</b> When the wind blows off the water, air at the shore is close to sea air: in autumn and early winter warmer and more humid than inland, in spring colder. For every spot and map square the app measures how much open water lies upwind within about 2 km, weighting the nearest few hundred metres most, and shifts the local temperature and dew point toward sea air by up to 80% (less in light wind, when local effects dominate). Sea air is the measurement at FMI's Harmaja station for the past, and the forecast for the sea at Harmaja ahead, anchored to the latest measurement. When the sea freezes, the air over the ice is measured and forecast as such, so the effect fades by itself. Spot cards show how much sea air the spot is getting right now.</p>
     <p class="small"><b>Buildings and trees.</b> Building outlines and tree cover in four height classes come from HSY's land cover data. Storey counts come from the City of Helsinki building register (storeys × 3.3 m). Where those can't be loaded, OpenStreetMap is used instead. For each cell and each of 16 directions, the app finds how high the skyline rises. The sun then shines on the cell only when it's above that skyline. Bare trees let more light through in winter than in leaf. The same skyline gives the share of open sky, which sets how much the pavement cools at night. RoadSurf itself has no wind direction or neighbourhood, so the app adds street-canyon physics in the style of the Town Energy Balance (TEB) urban model: the part of the sky hidden by buildings is replaced by walls that radiate heat (slightly warmer than the air in the heating season), sunlit facades reflect light down onto the street, wind at street level is slowed by the canyon's height-to-width ratio, canyon air is a little warmer than above the roofs, and streets get a small amount of traffic heat. In addition, upwind buildings and trees shelter a cell for about ten times their height, and open water upwind speeds the wind up. Shading uses RoadSurf's own method: direct sun is switched off when the skyline in the sun's direction is higher than the sun, and diffuse light and night-time cooling are scaled by the share of open sky.</p>
     <p class="small">These are physics-based estimates that haven't been checked against measurements; use them to compare places and times. The app can't see winter grit (sepeli) or local puddles.</p>
@@ -189,6 +193,8 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
      <li>Street-canyon effects, after the Town Energy Balance model: <a href="https://github.com/TEB-model/teb" target="_blank" rel="noopener">TEB on GitHub</a></li>
      <li>Rain radar, weather stations and forecasts: <a href="https://en.ilmatieteenlaitos.fi/open-data" target="_blank" rel="noopener">FMI open data</a> · <a href="https://en.ilmatieteenlaitos.fi/open-data-manual-radar-data" target="_blank" rel="noopener">FMI radar data</a> · <a href="https://en.ilmatieteenlaitos.fi/rainmap" target="_blank" rel="noopener">FMI rain map</a></li>
      <li>Forecast models: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (MET Nordic) · <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a></li>
+     <li>Lake ice thickness: <a href="https://www.syke.fi/en-US/Open_information/Open_web_services/Environmental_data_API" target="_blank" rel="noopener">Finnish Environment Institute (Syke) hydrology API</a> (CC BY 4.0)</li>
+     <li>Sea ice: <a href="https://en.ilmatieteenlaitos.fi/open-data" target="_blank" rel="noopener">FMI manual sea ice observations</a> · FMI ice chart thickness, <a href="https://data.marine.copernicus.eu/product/SEAICE_BAL_SEAICE_L4_NRT_OBSERVATIONS_011_004/description" target="_blank" rel="noopener">E.U. Copernicus Marine Service (SEAICE_BAL_SEAICE_L4_NRT_OBSERVATIONS_011_004)</a> · <a href="https://en.ilmatieteenlaitos.fi/ice-conditions" target="_blank" rel="noopener">FMI ice conditions</a></li>
      <li>Road weather sensors and cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a></li>
      <li>Buildings, storeys, water and trees: <a href="https://hri.fi/data/en_GB/dataset/helsingin-rakennukset" target="_blank" rel="noopener">City of Helsinki building data</a> · <a href="https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/make-better-use-of-geospatial-data/open-geographic-data" target="_blank" rel="noopener">City of Helsinki open geodata</a> · <a href="https://hri.fi/data/en/dataset/paakaupunkiseudun-maanpeiteaineisto" target="_blank" rel="noopener">HSY land cover</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></li>
      <li>Map: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>, OpenStreetMap and Esri map tiles</li>
@@ -197,7 +203,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
 </section>
 
 <footer class="band" style="border-top:1px solid var(--line);font-size:14px;color:var(--mute)">
-  <p style="margin:0"><a href="#how">How the model works</a> · Data: FMI, Fintraffic, City of Helsinki, HSY, MET Norway / Open-Meteo, OpenStreetMap · <a href="https://github.com/joukops/kuiva" target="_blank" rel="noopener">Source on GitHub</a></p>
+  <p style="margin:0"><a href="#how">How the model works</a> · Data: FMI, Syke, Copernicus Marine, Fintraffic, City of Helsinki, HSY, MET Norway / Open-Meteo, OpenStreetMap · <a href="https://github.com/joukops/kuiva" target="_blank" rel="noopener">Source on GitHub</a></p>
 </footer>
 <script>{const o=()=>{if(location.hash==='#how'){const d=document.getElementById('how');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}}};addEventListener('hashchange',o);document.addEventListener('click',e=>{const a=e.target.closest('a[href="#how"]');if(a){e.preventDefault();history.replaceState(null,'','#how');o()}});o()}</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -299,7 +305,8 @@ const bases={'Grey (street names)':grey,'Streets (detailed)':streets,'Satellite'
 const radarLayer=L.tileLayer.wms(FMIW,{layers:RLAY,format:'image/png',transparent:true,opacity:.7,attribution:'Radar © FMI',zIndex:5});
 const siteLayer=L.layerGroup().addTo(map),stnLayer=L.layerGroup().addTo(map),stnLbl=L.layerGroup(),camLayer=L.layerGroup().addTo(map),windLayer=L.layerGroup(),iceLayer=L.layerGroup();if(ls.get('dryIceOff')!=='1')iceLayer.addTo(map);
 const overlay=L.imageOverlay('data:image/gif;base64,R0lGODlhAQABAAAAACw=',[[BB.s,BB.w],[BB.n,BB.e]],{opacity:.62});if(ls.get('dryHeatOff')!=='1')overlay.addTo(map);
-const lctl=L.control.layers(bases,{'Heat map (selected layer)':overlay,'Rain radar (FMI)':radarLayer,'Your spots':siteLayer,'Road sensors':stnLayer,'Sensor readings':stnLbl,'Cameras':camLayer,'Wind arrows':windLayer,'Snow and probable ice symbols':iceLayer},{collapsed:true}).addTo(map);
+map.createPane('icePane').style.zIndex=350;const thickLayer=L.layerGroup();if(ls.get('dryThickOff')!=='1')thickLayer.addTo(map);
+const lctl=L.control.layers(bases,{'Heat map (selected layer)':overlay,'Rain radar (FMI)':radarLayer,'Your spots':siteLayer,'Road sensors':stnLayer,'Sensor readings':stnLbl,'Cameras':camLayer,'Wind arrows':windLayer,'Snow and probable ice symbols':iceLayer,'Lake and sea ice thickness, cm (zoomed out)':thickLayer},{collapsed:true}).addTo(map);
 /* layer menu: a visible Close button, and a tap anywhere outside the menu closes it (that tap does not also open a map popup) */
 let lctlShut=0;{const c=lctl.getContainer(),sec=c.querySelector('.leaflet-control-layers-list'),b=L.DomUtil.create('button','lclose');b.type='button';b.innerHTML='<span aria-hidden="true">✕</span> Close';b.setAttribute('aria-label','Close layer menu');
  if(sec)sec.insertBefore(b,sec.firstChild);L.DomEvent.disableClickPropagation(b);
@@ -316,7 +323,8 @@ map.on('popupopen',e=>{const el=e.popup.getElement();if(!el)return;const w=el.qu
 map.on('baselayerchange',e=>ls.set('dryBase2',e.name));
 map.on('overlayadd',e=>{if(e.layer===windLayer)drawWind();if(e.layer===iceLayer){ls.set('dryIceOff','0');drawIce()}if(e.layer===stnLbl)drawStations();if(e.layer===radarLayer)radarTime()});
 map.on('overlayremove',e=>{if(e.layer===iceLayer){ls.set('dryIceOff','1');if(!countryView)$('lgIce').classList.remove('on')}if(e.layer===radarLayer)radSync();if(e.layer===overlay)ls.set('dryHeatOff','1')});
-map.on('overlayadd',e=>{if(e.layer===overlay)ls.set('dryHeatOff','0')});
+map.on('overlayadd',e=>{if(e.layer===overlay)ls.set('dryHeatOff','0');if(e.layer===thickLayer){ls.set('dryThickOff','0');drawCountrySnow()}});
+map.on('overlayremove',e=>{if(e.layer===thickLayer){ls.set('dryThickOff','1');drawCountrySnow()}});
 map.on('moveend',()=>{if(map.hasLayer(windLayer))drawWind();if(map.hasLayer(iceLayer))drawIce()});
 const cv=document.createElement('canvas');cv.width=NX;cv.height=NY;
 
@@ -860,15 +868,107 @@ async function loadCountrySnow(){if(CSN||csnLoading)return;csnLoading=true;try{
  if(!r.ok)throw new Error('HTTP '+r.status);const m=new Map();
  for(const q of parseBs(await r.text())){if(!isFinite(q.v)||!isFinite(q.lat))continue;const k=q.lat.toFixed(4)+','+q.lon.toFixed(4),o=m.get(k);if(!o||q.t>o.t)m.set(k,{lat:q.lat,lon:q.lon,t:q.t,cm:Math.max(0,q.v)})}
  CSN=[...m.values()];csnErr=CSN.length?'':'no stations reported snow depth'}catch(err){csnErr='could not load FMI snow depths ('+err.message+')'}finally{csnLoading=false}drawCountrySnow()}
-function drawCountrySnow(){snowLayer.clearLayers();if(!countryView)return;const lg=$('lgIce');
- if(!CSN){lg.innerHTML=csnErr?esc(csnErr):'Loading snow depths for Finland…';lg.classList.add('on');if(!csnErr)loadCountrySnow();return}
- lg.innerHTML='Snow depth, cm (FMI stations)';lg.classList.add('on');
- const b=map.getBounds().pad(.1),step=46,bins=new Map();
- for(const s of CSN){if(!b.contains([s.lat,s.lon]))continue;const pt=map.latLngToContainerPoint([s.lat,s.lon]),key=Math.floor(pt.x/step)+','+Math.floor(pt.y/step);if(!bins.has(key))bins.set(key,s)}
- for(const s of bins.values()){const[bg,fg]=snowCol(s.cm),cm=Math.round(s.cm);
+/* Lake and sea ice thickness in cm, Finland view. Measured (bold, dark teal): Syke lake ice measurements and FMI manual sea ice observations.
+   Official analysis (light cyan): the FMI ice chart's thickness on a 1 km grid, published through Copernicus Marine. Where neither exists
+   (lakes without a measurement; the sea if the chart can't be read), the value is interpolated from nearby measurements (grey italic, dashed). */
+const SYKE='https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata/',CMW='https://wmts.marine.copernicus.eu/teroWmts/',CML='SEAICE_BAL_SEAICE_L4_NRT_OBSERVATIONS_011_004/FMI-BAL-SEAICE_THICK-L4-NRT-OBS/ice_thickness',CHB={s:53.2,n:66.2,w:9,e:31};
+const LAKE_DAYS=25,SEA_DAYS=30,IDW_KM=100;
+let ICE=null,iceLoading=false;const iceErr={};const CHART=new Map(),CTILE=new Map();let chartErr='',chartBusy=0,chartFails=0;
+const chartStyle='cmap:ice,range:1/150,noClamp';
+const chartTiles=L.tileLayer(CMW+'?service=WMTS&version=1.0.0&request=GetTile&layer='+CML+'&style='+encodeURIComponent(chartStyle)+'&tilematrixset=EPSG:3857&tilematrix={z}&tilerow={y}&tilecol={x}&format=image/png',
+ {pane:'icePane',opacity:.5,maxNativeZoom:10,bounds:[[CHB.s,CHB.w],[CHB.n,CHB.e]],attribution:'Sea ice chart © FMI, E.U. Copernicus Marine Service'});
+const dms=s=>{s=String(s??'').trim().replace(/\.0+$/,'');return/^\d{6}$/.test(s)?+s.slice(0,2)+s.slice(2,4)/60+s.slice(4,6)/3600:parseFloat(s)};
+const sykeT=a=>Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(a)?a:a+'Z')/1000;
+const fmtD=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Europe/Helsinki'});
+const lakeOf=raw=>String(raw||'').replace(/\s*\(.*$/,'').split(/\s+l\.\s+/)[0].trim();
+async function sykeAll(path,max=8){const out=[];let u=SYKE+path;
+ for(let i=0;u&&i<max;i++){const j=await getJSON(u,{headers:{Accept:'application/json'}});out.push(...(j.value||j.d?.results||j.d||[]));
+  const n=j['odata.nextLink']||j['@odata.nextLink'],base=u;u=null;if(n){const v=new URL(n,base).href.replace(/^http:/,'https:');if(v.startsWith(SYKE))u=v}}return out}
+function idw(pts,lat,lon){const near=pts.filter(p=>Number.isFinite(p.cm)).map(p=>({p,d:km(lat,lon,p.lat,p.lon)})).filter(x=>x.d<=IDW_KM).sort((a,b)=>a.d-b.d);
+ if(!near.length||!(near[0].d<=25||(near.length>=2&&near[0].d<=60)))return null;const use=near.slice(0,6);let sw=0,sv=0;
+ for(const x of use){const w=1/(x.d*x.d+4);sw+=w;sv+=w*x.p.cm}return{cm:sv/sw,near:use}}
+async function loadLakeIce(){const from=new Date(Date.now()-LAKE_DAYS*864e5).toISOString().slice(0,19),sel='&$select=Paikka_Id,Nimi,JarviNimi,KoordLat,KoordLong&$top=500';
+ const[pl,rows,lv]=await Promise.all([sykeAll('Paikka?$filter='+encodeURIComponent('Suure_Id eq 9')+sel),
+  sykeAll('Jaanpaksuus?$filter='+encodeURIComponent("Aika ge datetime'"+from+"' and (Lippu_Id eq 41 or Lippu_Id eq 37 or Lippu_Id eq 43)")+'&$select=Paikka_Id,Aika,Arvo,Lippu_Id&$orderby='+encodeURIComponent('Aika desc')+'&$top=500'),
+  sykeAll('Paikka?$filter='+encodeURIComponent('Suure_Id eq 1 and Tila_Id eq 1')+sel).catch(()=>[])]);
+ const P=new Map();for(const r of pl)P.set(r.Paikka_Id,r);const by=new Map();
+ for(const r of rows){const t=sykeT(r.Aika),v=typeof r.Arvo==='string'?parseFloat(r.Arvo):r.Arvo,f=r.Lippu_Id??r.Lippu_id;if(!isFinite(t))continue;
+  const o=by.get(r.Paikka_Id)||{days:new Map()};by.set(r.Paikka_Id,o);const d=o.days.get(t)||{};o.days.set(t,d);
+  if(f===41&&Number.isFinite(v))d.cm=Math.max(0,v);else if(f===37&&Number.isFinite(v))d.snow=Math.max(0,v);else if(f===43)d.weak=true}
+ const lake=[];for(const[id,o]of by){const p=P.get(id);if(!p)continue;const lat=dms(p.KoordLat),lon=dms(p.KoordLong);if(!isFinite(lat)||!isFinite(lon))continue;
+  const t=[...o.days.keys()].filter(t=>{const d=o.days.get(t);return Number.isFinite(d.cm)||d.weak}).sort((a,b)=>b-a)[0];if(!t)continue;const d=o.days.get(t);
+  lake.push({kind:'lake',lat,lon,name:String(p.Nimi||'').trim()||'Syke ice station',lake:lakeOf(p.JarviNimi),t,cm:Number.isFinite(d.cm)?d.cm:NaN,snow:d.snow,weak:!!d.weak&&!Number.isFinite(d.cm)})}
+ const tg=new Map();for(const p of lv){const name=lakeOf(p.JarviNimi);if(!name||/joki|jokisuu/i.test(name))continue;const lat=dms(p.KoordLat),lon=dms(p.KoordLong);if(!isFinite(lat)||!isFinite(lon))continue;
+  if(lake.some(m=>km(lat,lon,m.lat,m.lon)<4))continue;const k=name+'|'+lat.toFixed(1)+','+lon.toFixed(1);if(!tg.has(k))tg.set(k,{lat,lon,lake:name,site:String(p.Nimi||'').trim()})}
+ const interp=[];for(const q of tg.values()){const r=idw(lake,q.lat,q.lon);if(r)interp.push({kind:'lake',...q,...r})}
+ return{lake,interp}}
+function parseSeaIce(txt){const x=new DOMParser().parseFromString(txt,'text/xml'),m=new Map();
+ for(const ob of x.getElementsByTagNameNS('*','PointTimeSeriesObservation')){const op=ob.getElementsByTagNameNS('*','observedProperty')[0],href=op?(op.getAttributeNS('http://www.w3.org/1999/xlink','href')||op.getAttribute('xlink:href')||''):'',
+  par=((/param=([A-Za-z0-9_]+)/.exec(href)||[])[1]||(/([A-Z]+_PT\w+)$/.exec(ob.getAttributeNS('http://www.opengis.net/gml/3.2','id')||'')||[])[1]||'').toUpperCase();
+  const pos=(ob.getElementsByTagNameNS('*','pos')[0]?.textContent||'').trim().split(/\s+/).map(Number);if(!isFinite(pos[0])||!isFinite(pos[1]))continue;
+  const name=[...ob.getElementsByTagNameNS('*','name')].map(n=>n.textContent.trim()).find(t=>t&&!/^-?\d+$/.test(t))||'FMI sea ice station';let best=null;
+  for(const p of ob.getElementsByTagNameNS('*','MeasurementTVP')){const t=Date.parse(p.getElementsByTagNameNS('*','time')[0]?.textContent)/1000,v=parseFloat(p.getElementsByTagNameNS('*','value')[0]?.textContent);if(isFinite(t)&&isFinite(v)&&(!best||t>best.t))best={t,v}}
+  if(!best)continue;const k=pos[0].toFixed(3)+','+pos[1].toFixed(3),o=m.get(k)||{kind:'sea',lat:pos[0],lon:pos[1],name,cm:NaN};m.set(k,o);
+  if(par.startsWith('SNDICE'))o.snow=Math.max(0,best.v);else if(par.startsWith('ICE')){o.cm=Math.max(0,best.v);o.t=best.t}}
+ const old=Date.now()/1000-SEA_DAYS*86400;return[...m.values()].filter(o=>Number.isFinite(o.cm)&&o.t>=old)}
+async function loadSeaIce(){const e=new Date(),s0=new Date(e-SEA_DAYS*864e5),iso=d=>d.toISOString().slice(0,19)+'Z';
+ const r=await fetch(FMIQ+'fmi::observations::seaice::manual::timevaluepair&bbox=19.0,59.4,31.6,66.2&parameters=ICE_PT1S_INSTANT,SNDICE_PT1M_AVG&starttime='+iso(s0)+'&endtime='+iso(e));
+ if(!r.ok)throw new Error('HTTP '+r.status);return parseSeaIce(await r.text())}
+/* sea points used only if the ice chart can't be read: open water off the Finnish coast */
+const SEAPTS=[[59.95,22.9],[60.0,24.2],[60.15,25.6],[60.35,26.7],[60.05,21.6],[60.15,20.4],[60.9,21.0],[61.6,21.1],[62.4,20.9],[63.05,21.1],[63.45,21.6],[63.8,22.4],[64.3,23.5],[64.75,24.2],[65.2,24.9],[65.6,24.3],[65.0,23.3],[64.4,22.6]];
+async function loadIce(){if(ICE||iceLoading)return;iceLoading=true;
+ const[a,b]=await Promise.allSettled([loadLakeIce(),loadSeaIce()]);iceLoading=false;
+ iceErr.lake=a.status==='rejected'?'Syke lake ice ('+a.reason.message+')':'';iceErr.sea=b.status==='rejected'?'FMI sea ice ('+b.reason.message+')':'';
+ const L1=a.status==='fulfilled'?a.value:{lake:[],interp:[]},S=b.status==='fulfilled'?b.value:[];
+ ICE={lake:L1.lake,lakeI:L1.interp,sea:S,seaI:SEAPTS.map(([lat,lon])=>{const r=idw(S,lat,lon);return r&&{kind:'sea',lat,lon,...r}}).filter(Boolean)};drawCountrySnow()}
+/* FMI ice chart: tile pixels show where the chart has ice (transparent = open water or land), and GetFeatureInfo reads the cm value there */
+function chartTile(z,x,y){const k=z+'/'+x+'/'+y;if(CTILE.has(k))return CTILE.get(k);
+ const p=new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);ok(g.getImageData(0,0,256,256).data)}catch(e){ok(null)}};i.onerror=()=>ok(null);
+  i.src=CMW+'?service=WMTS&version=1.0.0&request=GetTile&layer='+CML+'&style='+encodeURIComponent(chartStyle)+'&tilematrixset=EPSG:3857&tilematrix='+z+'&tilerow='+y+'&tilecol='+x+'&format=image/png'});CTILE.set(k,p);return p}
+const mercXY=(lat,lon,z)=>{const n=2**z;return[(lon+180)/360*n,(1-Math.asinh(Math.tan(lat*R))/Math.PI)/2*n]};
+function pickVal(j){let v=NaN,t='';(function w(o,k){if(o==null)return;if(Array.isArray(o)){for(const x of o)w(x,k);return}if(typeof o==='object'){for(const[kk,vv]of Object.entries(o))w(vv,kk);return}
+  if(Number.isNaN(v)&&/^(value|values|ice_thickness|val)$/i.test(k||'')){const x=typeof o==='number'?o:parseFloat(o);if(isFinite(x))v=x}
+  if(!t&&/^(time|date|datetime)$/i.test(k||'')&&typeof o==='string')t=o})(j);return{v:v>-90?v:NaN,t}}
+async function chartAt(lat,lon){const z=9,[x,y]=mercXY(lat,lon,z);
+ return pickVal(await getJSON(CMW+'?service=WMTS&version=1.0.0&request=GetFeatureInfo&layer='+CML+'&infoformat=application/json&tilematrixset=EPSG:3857&tilematrix='+z+'&tilecol='+Math.floor(x)+'&tilerow='+Math.floor(y)+'&i='+Math.floor((x%1)*256)+'&j='+Math.floor((y%1)*256)))}
+function chartGrid(){const z=map.getZoom(),c=map.getCenter(),mpp=156543*Math.cos(c.lat*R)/2**z,want=70*mpp/111e3,dy=[.05,.1,.2,.25,.5,1].find(v=>v>=want)||1;return{dy,dx:dy*2}}
+async function sampleChart(){if(chartErr||chartBusy)return;const b=map.getBounds(),{dy,dx}=chartGrid(),pts=[];
+ for(let la=Math.ceil(Math.max(b.getSouth(),CHB.s)/dy)*dy;la<=Math.min(b.getNorth(),CHB.n);la+=dy)for(let lo=Math.ceil(Math.max(b.getWest(),CHB.w)/dx)*dx;lo<=Math.min(b.getEast(),CHB.e);lo+=dx){const k=la.toFixed(3)+','+lo.toFixed(3);if(!CHART.has(k))pts.push([k,la,lo])}
+ if(!pts.length)return;chartBusy=1;const tz=7,q=[];let pxOK=false;
+ for(const[k,la,lo]of pts){const[x,y]=mercXY(la,lo,tz),px=await chartTile(tz,Math.floor(x),Math.floor(y));
+  if(px){pxOK=true;const a=px[(Math.floor((y%1)*256)*256+Math.floor((x%1)*256))*4+3];if(a<20){CHART.set(k,null);continue}}q.push([k,la,lo])}
+ let i=0;const run=async()=>{while(i<q.length&&i<160){const[k,la,lo]=q[i++];try{const r=await chartAt(la,lo);CHART.set(k,Number.isFinite(r.v)&&r.v>=1?{lat:la,lon:lo,cm:r.v,t:r.t}:null)}catch(e){chartFails++;CHART.set(k,null)}}};
+ await Promise.all([run(),run(),run(),run(),run(),run()]);const none=![...CHART.values()].some(Boolean);
+ /* no value read, or the chart images show ice where no value can be read: treat the chart as unreadable, so sea ice is interpolated instead */
+ if(none&&chartFails>=6)chartErr='FMI ice chart could not be read';else if(none&&pxOK&&q.length>=6&&q.every(([k])=>!CHART.get(k)))chartErr='FMI ice chart values could not be read';chartBusy=0;drawCountrySnow()}
+function iceLabel(o,cls,txt,html){return L.marker([o.lat,o.lon],{pane:'snowPane',icon:L.divIcon({className:'',html:'<span class="icl '+cls+'">'+txt+'</span>',iconSize:[0,0]})}).bindPopup(html,{pane:'popupPane'})}
+const SRC_SYKE='Source: Finnish Environment Institute (Syke), hydrology API, CC BY 4.0',SRC_FMI='Source: Finnish Meteorological Institute open data, CC BY 4.0';
+function nearTxt(r){return r.near.slice(0,3).map(x=>esc(x.p.lake||x.p.name)+' '+(Number.isFinite(x.p.cm)?Math.round(x.p.cm)+' cm':'')+' ('+Math.round(x.d)+' km'+(x.p.t?', '+fmtD(x.p.t):'')+')').join('; ')}
+/* labels are placed in priority order, and a label is left out where it would overlap one already placed */
+function fits(b,placed,lat,lon){if(!b.contains([lat,lon]))return false;const pt=map.latLngToContainerPoint([lat,lon]);if(placed.some(q=>Math.abs(q.x-pt.x)<40&&Math.abs(q.y-pt.y)<22))return false;placed.push(pt);return true}
+function drawIceLabels(b,placed,stage){const bin=o=>fits(b,placed,o.lat,o.lon);
+ if(stage==='measured'){for(const o of ICE.lake)if(bin(o)){const cm=o.weak?'weak':Math.round(o.cm);
+   iceLabel(o,'m',cm,'<b>Lake ice '+(o.weak?'weak (too thin to measure)':cm+' cm')+'</b> · measured<br>'+esc(o.name)+(o.lake&&!o.name.includes(o.lake)?' ('+esc(o.lake)+')':'')+'<br>Measured '+fmtD(o.t)+(Number.isFinite(o.snow)?'<br>Snow on the ice '+Math.round(o.snow)+' cm':'')+'<br><span class="small">'+SRC_SYKE+'</span>').addTo(snowLayer)}
+  for(const o of ICE.sea)if(bin(o)){const cm=Math.round(o.cm);
+   iceLabel(o,'m',cm,'<b>Sea ice '+cm+' cm</b> · measured<br>FMI sea ice observation: '+esc(o.name)+'<br>Measured '+fmtD(o.t)+(Number.isFinite(o.snow)?'<br>Snow on the ice '+Math.round(o.snow)+' cm':'')+'<br><span class="small">'+SRC_FMI+'</span>').addTo(snowLayer)}}
+ if(stage==='chart'){for(const o of CHART.values())if(o&&bin(o)){const cm=Math.round(o.cm);
+   iceLabel(o,'c',cm,'<b>Sea ice about '+cm+' cm</b> · FMI ice chart<br>Analysed by FMI\'s ice service from satellite images and ship and station reports, 1 km grid'+(o.t?'<br>Chart date '+esc(String(o.t).slice(0,10)):'')+'<br><span class="small">Source: FMI ice chart, via E.U. Copernicus Marine Service (SEAICE_BAL_SEAICE_L4_NRT_OBSERVATIONS_011_004)</span>').addTo(snowLayer)}}
+ if(stage==='interp'){for(const o of ICE.lakeI)if(bin(o)){const cm=Math.round(o.cm);
+   iceLabel(o,'i',cm,'<b>Lake ice about '+cm+' cm</b> · interpolated<br>'+esc(o.lake)+(o.site&&o.site!==o.lake?' at '+esc(o.site):'')+', no measurement here<br>Estimated from nearby Syke measurements: '+nearTxt(o)+'<br>Lakes freeze at different rates (size, depth, snow, currents), so treat this as a rough guide, not as safe-ice advice.<br><span class="small">'+SRC_SYKE+'</span>').addTo(snowLayer)}
+  if(chartErr)for(const o of ICE.seaI)if(bin(o)){const cm=Math.round(o.cm);
+   iceLabel(o,'i',cm,'<b>Sea ice about '+cm+' cm</b> · interpolated<br>The FMI ice chart could not be read, so this is estimated from nearby FMI sea ice observations: '+nearTxt(o)+'<br><span class="small">'+SRC_FMI+'</span>').addTo(snowLayer)}}}
+function iceLegend(){const st=[];if(!ICE)st.push('loading ice…');else{if(iceErr.lake)st.push('no '+iceErr.lake);if(iceErr.sea)st.push('no '+iceErr.sea)}if(chartErr)st.push(chartErr);
+ return' · Ice, cm: <span class="icl m">12</span> measured <span class="icl c">12</span> FMI ice chart <span class="icl i">12</span> interpolated'+(st.length?' · '+esc(st.join('; ')):'')}
+function drawCountrySnow(){snowLayer.clearLayers();const ice=countryView&&map.hasLayer(thickLayer);if(ice){if(!map.hasLayer(chartTiles))chartTiles.addTo(map)}else chartTiles.remove();if(!countryView)return;
+ const lg=$('lgIce');lg.classList.toggle('wrap',ice);if(!CSN&&!csnErr)loadCountrySnow();if(ice){if(!ICE)loadIce();else sampleChart()}
+ lg.innerHTML=(CSN?'Snow depth, cm (FMI stations)':csnErr?esc(csnErr):'Loading snow depths for Finland…')+(ice?iceLegend():'');lg.classList.add('on');
+ const b=map.getBounds().pad(.1),placed=[];if(ice&&ICE)drawIceLabels(b,placed,'measured');
+ for(const s of CSN||[]){if(!fits(b,placed,s.lat,s.lon))continue;
+  const[bg,fg]=snowCol(s.cm),cm=Math.round(s.cm);
   L.marker([s.lat,s.lon],{pane:'snowPane',icon:L.divIcon({className:'',html:'<span class="snl" style="background:'+bg+';color:'+fg+'">'+cm+'</span>',iconSize:[0,0]})})
-   .bindPopup('<b>Snow depth '+cm+' cm</b><br>FMI weather station at '+s.lat.toFixed(2)+' N, '+s.lon.toFixed(2)+' E<br>Measured '+new Date(s.t*1000).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'}),{pane:'popupPane'}).addTo(snowLayer)}}
-function setCountryView(){const cv=map.getZoom()<=CVZ;if(cv!==countryView){countryView=cv;map.getContainer().classList.toggle('country',cv);map.closePopup();if(!cv){$('lgIce').classList.remove('on');if(map.hasLayer(iceLayer))drawIce()}}if(countryView)drawCountrySnow();else snowLayer.clearLayers()}
+   .bindPopup('<b>Snow depth '+cm+' cm</b><br>FMI weather station at '+s.lat.toFixed(2)+' N, '+s.lon.toFixed(2)+' E<br>Measured '+new Date(s.t*1000).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'}),{pane:'popupPane'}).addTo(snowLayer)}
+ if(ice&&ICE){drawIceLabels(b,placed,'chart');drawIceLabels(b,placed,'interp')}}
+function setCountryView(){const cv=map.getZoom()<=CVZ;if(cv!==countryView){countryView=cv;map.getContainer().classList.toggle('country',cv);map.closePopup();if(!cv){$('lgIce').classList.remove('on');if(map.hasLayer(iceLayer))drawIce()}}if(countryView)drawCountrySnow();else{snowLayer.clearLayers();chartTiles.remove()}}
 map.on('zoomend moveend',setCountryView);
 function drawWind(){
  windLayer.clearLayers();if(!COARSE.length)return;const h=hi(),sz=map.getSize(),step=78;
@@ -1033,6 +1133,9 @@ const PROBES=[
  ['FMI Kumpula observations',async()=>{const r=await fetch(fmiURL(3));if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return(t.match(/BsWfsElement/g)||[]).length/2+' values'}],
  ['FMI stations around Helsinki',async()=>{const e=new Date(),iso=d=>d.toISOString().slice(0,19)+'Z';const r=await fetch(FMIQ+'fmi::observations::weather::simple&bbox=24.70,60.05,25.30,60.34&parameters=t2m&timestep=60&starttime='+iso(new Date(e-3600e3))+'&endtime='+iso(e));
   if(!r.ok)throw new Error('HTTP '+r.status);const rows=parseBs(await r.text());return new Set(rows.map(q=>q.lat+','+q.lon)).size+' stations'}],
+ ['FMI sea ice observations',async()=>{const s=await loadSeaIce();return s.length+' stations with ice in the last '+SEA_DAYS+' days'}],
+ ['Syke lake ice',async()=>{const r=await loadLakeIce();return r.lake.length+' lakes measured in the last '+LAKE_DAYS+' days, '+r.interp.length+' interpolated'}],
+ ['FMI ice chart (Copernicus)',async()=>{const r=await chartAt(65.3,24.6);return'readable; Bothnian Bay '+(Number.isFinite(r.v)?Math.round(r.v)+' cm':'no ice')}],
  ['FMI Harmonie forecast',async()=>{const r=await fetch(FMIQ+'fmi::forecast::harmonie::surface::point::simple&latlon=60.18,24.97&timestep=60&parameters=Temperature');if(!r.ok)throw new Error('HTTP '+r.status);return parseBs(await r.text()).length+' hours'}],
  ['FMI nowcast forecast',async()=>{const r=await fetch(FMIQ+'fmi::forecast::edited::weather::scandinavia::point::simple&latlon=60.18,24.97&timestep=60&parameters=Precipitation1h,PoP');if(!r.ok)throw new Error('HTTP '+r.status);return parseBs(await r.text()).length/2+' hours'}],
  ['Open-Meteo MET Nordic',async()=>{const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude=60.17&longitude=24.94&hourly=temperature_2m,direct_radiation&forecast_days=1&models=metno_seamless');return(j.hourly?.time?.length||0)+' hours'}],
