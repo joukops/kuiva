@@ -73,7 +73,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .country .leaflet-overlay-pane,.country .leaflet-marker-pane,.country .leaflet-tooltip-pane{display:none}
 .icl{font:500 12px Barlow,sans-serif;border-radius:2px;padding:1px 4px;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.6);transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
 .icl.m{font-weight:800;background:#00626b;color:#fff;border-color:#fff}.icl.c{background:#c6ecf1;color:#033a45}.icl.i{font-style:italic;background:rgba(255,255,255,.9);color:#5b6b77;border:1.5px dashed #7d8f9b}
-.lgice.wrap{white-space:normal;flex-wrap:wrap;row-gap:2px}.lgice .icl{transform:none;cursor:default}
+.lgice.wrap{white-space:normal;flex-wrap:wrap;row-gap:2px}.lgice .icl,.lgice .snl{transform:none;cursor:default}
 .snl{font:700 12px Barlow,sans-serif;border-radius:9px;padding:1px 5px;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.6);transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
 .leaflet-image-layer{image-rendering:auto!important}
 #map{position:relative}.gpsbtn{width:44px;height:44px;min-height:44px;padding:0;border-radius:6px;background:#fff;color:#444;border:2px solid rgba(0,0,0,.25);background-clip:padding-box;display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer}.gpsbtn.on{color:#1a73e8}.gpsbtn.show{color:#5f6368}.medot{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.5)}
@@ -959,16 +959,17 @@ function drawIceLabels(b,placed,stage){const bin=o=>fits(b,placed,o.lat,o.lon);
    iceLabel(o,'i',cm,'<b>Sea ice about '+cm+' cm</b> · interpolated<br>The FMI ice chart could not be read, so this is estimated from nearby FMI sea ice observations: '+nearTxt(o)+'<br><span class="small">'+SRC_FMI+'</span>').addTo(snowLayer)}}}
 function iceLegend(){const st=[];if(!ICE)st.push('loading ice…');else{if(iceErr.lake)st.push('no '+iceErr.lake);if(iceErr.sea)st.push('no '+iceErr.sea)}if(chartErr)st.push(chartErr);
  return' · Ice, cm: <span class="icl m">12</span> measured <span class="icl c">12</span> FMI ice chart <span class="icl i">12</span> interpolated'+(st.length?' · '+esc(st.join('; ')):'')}
+function snowKey(){return'Snow depth, cm (FMI stations): '+[[0,'<1'],[1,'1–9'],[10,'10–29'],[30,'30–59'],[60,'60+']].map(([v,t])=>{const[bg,fg]=snowCol(v);return'<span class="snl" style="background:'+bg+';color:'+fg+'">'+t+'</span>'}).join(' ')}
 function drawCountrySnow(){snowLayer.clearLayers();const ice=countryView&&map.hasLayer(thickLayer);if(ice){if(!map.hasLayer(chartTiles))chartTiles.addTo(map)}else chartTiles.remove();if(!countryView)return;
- const lg=$('lgIce');lg.classList.toggle('wrap',ice);if(!CSN&&!csnErr)loadCountrySnow();if(ice){if(!ICE)loadIce();else sampleChart()}
- lg.innerHTML=(CSN?'Snow depth, cm (FMI stations)':csnErr?esc(csnErr):'Loading snow depths for Finland…')+(ice?iceLegend():'');lg.classList.add('on');
+ const lg=$('lgIce');lg.classList.add('wrap');if(!CSN&&!csnErr)loadCountrySnow();if(ice){if(!ICE)loadIce();else sampleChart()}
+ lg.innerHTML=(CSN?snowKey():csnErr?esc(csnErr):'Loading snow depths for Finland…')+(ice?iceLegend():'');lg.classList.add('on');
  const b=map.getBounds().pad(.1),placed=[];if(ice&&ICE)drawIceLabels(b,placed,'measured');
  for(const s of CSN||[]){if(!fits(b,placed,s.lat,s.lon))continue;
   const[bg,fg]=snowCol(s.cm),cm=Math.round(s.cm);
   L.marker([s.lat,s.lon],{pane:'snowPane',icon:L.divIcon({className:'',html:'<span class="snl" style="background:'+bg+';color:'+fg+'">'+cm+'</span>',iconSize:[0,0]})})
    .bindPopup('<b>Snow depth '+cm+' cm</b><br>FMI weather station at '+s.lat.toFixed(2)+' N, '+s.lon.toFixed(2)+' E<br>Measured '+new Date(s.t*1000).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'}),{pane:'popupPane'}).addTo(snowLayer)}
  if(ice&&ICE){drawIceLabels(b,placed,'chart');drawIceLabels(b,placed,'interp')}}
-function setCountryView(){const cv=map.getZoom()<=CVZ;if(cv!==countryView){countryView=cv;map.getContainer().classList.toggle('country',cv);map.closePopup();if(!cv){$('lgIce').classList.remove('on');if(map.hasLayer(iceLayer))drawIce()}}if(countryView)drawCountrySnow();else{snowLayer.clearLayers();chartTiles.remove()}}
+function setCountryView(){const cv=map.getZoom()<=CVZ;if(cv!==countryView){countryView=cv;map.getContainer().classList.toggle('country',cv);map.closePopup();if(!cv){$('lgIce').classList.remove('on','wrap');if(map.hasLayer(iceLayer))drawIce()}}if(countryView)drawCountrySnow();else{snowLayer.clearLayers();chartTiles.remove()}}
 map.on('zoomend moveend',setCountryView);
 function drawWind(){
  windLayer.clearLayers();if(!COARSE.length)return;const h=hi(),sz=map.getSize(),step=78;
