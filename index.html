@@ -302,12 +302,17 @@ const prog=t=>{if(!moveId)$('prog').textContent=t||''};
    Until the measurement loads, the last known state is used, and on a first visit the dates (1 Nov to 15 Apr). */
 const FIN_BB=[[59.8,20.6],[70.1,31.6]],HKI_VIEW=[[60.1812,24.9718],15];
 let SNOWY=(()=>{const c=ls.get('drySnowy');if(c==='1'||c==='0')return c==='1';const[m,d]=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Helsinki'}).split('-').slice(1).map(Number);return m>=11||m<=3||(m===4&&d<=15)})();
-const INTRO_DRY=document.getElementById('intro').innerHTML;
-const INTRO_SNOW='Snow depth across Finland from FMI weather stations, and lake and sea ice thickness from Syke and FMI measurements and the FMI ice chart, with forecasts for the next days. Tap a lake for an estimate of its ice and snow on the ice. Zoom in to Helsinki for how much of the pavement is dry on walkways, cycle paths and plazas, street by street (<a href="#how" style="color:#f0c75e">how the model works</a>). It isn’t a road-condition service: car lanes are dried by traffic and salted, so don’t use it to judge driving conditions or slipperiness for cars.';
-function applySeason(){const t=SNOWY?'Snow depth & ice thickness':'Dry pavement, Helsinki';document.getElementById('ttl').textContent=t;document.title=SNOWY?'Snow depth & ice thickness, Finland':'Dry Pavement Helsinki';document.getElementById('intro').innerHTML=SNOWY?INTRO_SNOW:INTRO_DRY;document.body.classList.toggle('snowy',SNOWY)}
+const INTRO_DRY=document.getElementById('intro').innerHTML.replace('</a>). ','</a>).|');
+const INTRO_SNOW='Snow depth across Finland from FMI weather stations, and lake and sea ice thickness from Syke and FMI measurements and the FMI ice chart, with forecasts for the next days.|Tap a lake for an estimate of its ice and snow on the ice. Zoom in to Helsinki for how much of the pavement is dry on walkways, cycle paths and plazas, street by street (<a href="#how" style="color:#f0c75e">how the model works</a>). It isn’t a road-condition service: car lanes are dried by traffic and salted, so don’t use it to judge driving conditions or slipperiness for cars.';
+function applySeason(){const t=SNOWY?'Snow depth & ice thickness':'Dry pavement, Helsinki';document.getElementById('ttl').textContent=t;document.title=SNOWY?'Snow depth & ice thickness, Finland':'Dry Pavement Helsinki';const[i1,i2]=(SNOWY?INTRO_SNOW:INTRO_DRY).split('|');document.getElementById('intro').innerHTML=i1+' <a href="#" id="introMore" style="color:#f0c75e">more</a><span id="introRest" hidden> '+i2+' <a href="#" id="introLess" style="color:#f0c75e">less</a></span>';document.body.classList.toggle('snowy',SNOWY)}
 applySeason();
-const map=L.map('map',{zoomControl:true,maxZoom:19,minZoom:5});
-const openView=()=>{if(SNOWY)map.fitBounds(FIN_BB,{maxZoom:6});else map.setView(...HKI_VIEW)};openView();
+/* intro: first sentence, the rest behind "more" */
+document.getElementById('intro').addEventListener('click',e=>{const m=e.target.id==='introMore',l=e.target.id==='introLess';if(!m&&!l)return;e.preventDefault();document.getElementById('introRest').hidden=l;document.getElementById('introMore').hidden=m});
+/* open at the top of the page: phones otherwise restore the old scroll position, which hides the header and the top of the map */
+if('scrollRestoration' in history)history.scrollRestoration='manual';if(!location.hash)scrollTo(0,0);
+/* quarter-step zoom so that all of Finland fits a phone-sized map */
+const map=L.map('map',{zoomControl:true,maxZoom:19,minZoom:4,zoomSnap:.25});
+const openView=()=>{if(SNOWY)map.fitBounds(FIN_BB,{maxZoom:6,paddingTopLeft:[6,6],paddingBottomRight:[6,map.getContainer().clientWidth<600?40:22]});else map.setView(...HKI_VIEW)};openView();
 let startView=[map.getCenter(),map.getZoom()];
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
@@ -1070,8 +1075,8 @@ function drawCountrySnow(){
  const hk=hkiStation();
  const snowLbl=s=>{let v,f=false,ob=null,txt;
   if(FCT){v=snowFc(s,t);f=isFinite(v);if(!f)v=s.cm}else if(fut)v=s.cm;else{ob=h>=nowIdx?[s.t,s.cm]:snowAt(s,t);if(!ob)return;v=ob[1]}
-  const cm=Math.round(v),isH=s===hk,lab=(isH?'<span class="hk">Helsinki</span> ':'')+cm;
-  if(!fits(b,placed,s.lat,s.lon,lblW(cm)+(isH?52:0),18))return;const[bg,fg]=snowCol(v),at=s.lat.toFixed(2)+' N, '+s.lon.toFixed(2)+' E',nm=isH?'Helsinki ('+at+')':'at '+at;
+  const cm=Math.round(v),isH=s===hk,lab=cm;
+  if(!fits(b,placed,s.lat,s.lon,lblW(cm),18))return;const[bg,fg]=snowCol(v),at=s.lat.toFixed(2)+' N, '+s.lon.toFixed(2)+' E',nm=isH?'Helsinki ('+at+')':'at '+at;
   txt=f?'<b>Snow depth about '+cm+' cm</b> · forecast for '+fmtT(t)+'<br>FMI weather station '+nm+': measured '+Math.round(s.cm)+' cm at '+when(s.t)+', plus the forecast\'s change in snow depth (Open-Meteo), or forecast snowfall minus melt'
    :'<b>Snow depth '+cm+' cm</b> · measured<br>FMI weather station '+nm+'<br>Measured '+when(ob?ob[0]:s.t)+(fut?'<br>Forecast not available, so this is the latest measurement':'');
   L.marker([s.lat,s.lon],{pane:'snowPane',zIndexOffset:isH?1000:0,icon:L.divIcon({className:'',html:'<span class="snl'+(f?' f':'')+'" style="background:'+bg+';color:'+fg+'">'+lab+'</span>',iconSize:[0,0]})})
